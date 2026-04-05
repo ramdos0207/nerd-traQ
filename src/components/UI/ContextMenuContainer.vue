@@ -2,9 +2,11 @@
   <teleport to="#message-menu-popup">
     <ClickOutside @click-outside="emit('close')">
       <div
+        ref="menuContainerRef"
         :class="$style.toolsMenu"
         :style="{
           '--anchor-y': `${position.y}px`,
+          '--translate-x': fitsOnLeft ? '-100%' : '0',
           left: `${position.x}px`
         }"
       >
@@ -15,16 +17,28 @@
 </template>
 
 <script lang="ts" setup>
+import { computed, ref } from 'vue'
+
 import ClickOutside from '/@/components/UI/ClickOutside'
+import useBoxSize from '/@/composables/dom/useBoxSize'
 import type { Point } from '/@/lib/basic/point'
 
-defineProps<{
+const props = defineProps<{
   position: Point
 }>()
 
 const emit = defineEmits<{
   (e: 'close'): void
 }>()
+
+const menuContainerRef = ref<HTMLDivElement | null>(null)
+const { width } = useBoxSize(menuContainerRef)
+
+const fitsOnLeft = computed(() => {
+  const margin = 20
+  const menuWidth = width?.value ?? 0
+  return props.position.x - menuWidth >= margin
+})
 </script>
 
 <style lang="scss" module>
@@ -41,7 +55,7 @@ const emit = defineEmits<{
   overflow-y: auto;
   border-radius: 4px;
   transform: translate(
-    -100%,
+    var(--translate-x, -100%),
     min(var(--anchor-y), calc(100dvh - $viewport-margin - 100%))
   );
 }
