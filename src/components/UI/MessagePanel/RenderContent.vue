@@ -32,6 +32,7 @@ import type { AttachmentType } from '/@/lib/basic/file'
 import { mimeToFileType } from '/@/lib/basic/file'
 import { isFile } from '/@/lib/guard/embeddingOrUrl'
 import { renderInline } from '/@/lib/markdown/markdown'
+import { useBrowserSettings } from '/@/store/app/browserSettings'
 import { useMessagesStore } from '/@/store/entities/messages'
 
 const getUniqueFileTypes = (fileTypes: Array<[AttachmentType, boolean]>) => {
@@ -69,8 +70,12 @@ const props = withDefaults(
 
 const { fileMetaDataMap, fetchFileMetaData } = useMessagesStore()
 
+const { posColoring } = useBrowserSettings()
+
 const rendered = ref<MarkdownRenderResult>()
 watchEffect(async () => {
+  // 品詞の色分けの切り替え時にも再描画する
+  void posColoring.value
   rendered.value = await renderInline(props.content)
 })
 

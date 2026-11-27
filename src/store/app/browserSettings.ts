@@ -28,6 +28,12 @@ type State = {
   filterStarChannel: boolean
   showArchivedChannels: boolean
   strictStarredChannelTree: boolean
+  posColoring: boolean
+  /**
+   * 品詞の色分けの強さ (0-100)
+   * 0 の場合はテーマに応じて黒または白になる
+   */
+  posColoringIntensity: number
 }
 
 export const sendKeys = ['modifier', 'none'] as const
@@ -74,7 +80,9 @@ const useBrowserSettingsPinia = defineStore('app/browserSettings', () => {
     activityMode: { all: false, perChannel: false },
     filterStarChannel: false,
     showArchivedChannels: false,
-    strictStarredChannelTree: false
+    strictStarredChannelTree: false,
+    posColoring: true,
+    posColoringIntensity: 30
   }
 
   const { channelsMap, bothChannelsMapInitialFetchPromise } = useChannelsStore()

@@ -20,6 +20,11 @@ import useHtmlDataset from '/@/composables/document/useHtmlDataset'
 import { useThemeVariables } from '/@/composables/document/useThemeVariables'
 import { useBeforeUnload } from '/@/composables/dom/useBeforeUnload'
 import useResponsive from '/@/composables/useResponsive'
+import { getPosColors } from '/@/lib/markdown/pos/color'
+import {
+  generatePosColoringCss,
+  posColoringDatasetKey
+} from '/@/lib/markdown/pos/style'
 import { useBrowserSettings } from '/@/store/app/browserSettings'
 import { useThemeSettings } from '/@/store/app/themeSettings'
 import { useTts } from '/@/store/app/tts'
@@ -59,6 +64,34 @@ const useThemeObserver = () => {
 const useEcoModeObserver = () => {
   const { ecoMode } = useBrowserSettings()
   useHtmlDataset('ecoMode', ecoMode)
+}
+
+const usePosColoringObserver = () => {
+  const { posColoring, posColoringIntensity } = useBrowserSettings()
+  const { currentTheme } = useThemeSettings()
+  useHtmlDataset(posColoringDatasetKey, posColoring)
+
+  const css = computed(() =>
+    generatePosColoringCss(
+      getPosColors(
+        currentTheme.value.browser.colorScheme === 'dark' ? 'dark' : 'light',
+        posColoringIntensity.value / 100,
+        {
+          background: currentTheme.value.basic.background.primary.fallback,
+          text: currentTheme.value.basic.ui.primary.fallback
+        }
+      )
+    )
+  )
+
+  const styleTagId = 'pos-coloring-style'
+  const styleTag =
+    document.getElementById(styleTagId) ?? document.createElement('style')
+  styleTag.id = styleTagId
+  document.head.append(styleTag)
+  watchEffect(() => {
+    styleTag.textContent = css.value
+  })
 }
 
 const useThemeStyleTag = (style: Ref<Record<string, string>>) => {
@@ -110,6 +143,7 @@ useQallConfirmer()
 
 useThemeObserver()
 useEcoModeObserver()
+usePosColoringObserver()
 
 const themeVariables = useThemeVariables()
 useThemeStyleTag(themeVariables)

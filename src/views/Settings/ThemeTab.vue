@@ -30,6 +30,12 @@
       </div>
     </div>
     <div :class="$style.element">
+      <PosColoringSetting
+        v-model:enabled="browserSettings.posColoring"
+        v-model:intensity="browserSettings.posColoringIntensity"
+      />
+    </div>
+    <div :class="$style.element">
       <div :class="$style.container">
         <h3 :class="$style.header">カスタムテーマ</h3>
         <EditTheme v-if="state.type === 'custom'" />
@@ -94,13 +100,16 @@
 import { reactive } from 'vue'
 
 import EditTheme from '/@/components/Settings/ThemeTab/EditTheme.vue'
+import PosColoringSetting from '/@/components/Settings/ThemeTab/PosColoringSetting.vue'
 import FormButton from '/@/components/UI/FormButton.vue'
 import FormInput from '/@/components/UI/FormInput.vue'
 import FormRadio from '/@/components/UI/FormRadio.vue'
 import type { Theme } from '/@/lib/theme/schema'
+import { useBrowserSettings } from '/@/store/app/browserSettings'
 import { useThemeSettings } from '/@/store/app/themeSettings'
 
 const state = reactive(useThemeSettings())
+const { config: browserSettings } = useBrowserSettings()
 const changeTheme = (theme: Theme) => {
   state.custom = theme
 }

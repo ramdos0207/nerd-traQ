@@ -1,11 +1,12 @@
 import type { EmbeddingOrUrl, ExternalUrl } from '@traptitech/traq-markdown-it'
 
-import { ref } from 'vue'
+import { ref, watch } from 'vue'
 
 import { acceptHMRUpdate, defineStore } from 'pinia'
 
 import { isExternalUrl, isFile, isMessage } from '/@/lib/guard/embeddingOrUrl'
 import { render } from '/@/lib/markdown/markdown'
+import { useBrowserSettings } from '/@/store/app/browserSettings'
 import { useMessagesStore } from '/@/store/entities/messages'
 import { convertToRefsStore } from '/@/store/utils/convertToRefsStore'
 import type { MessageId } from '/@/types/entity-ids'
@@ -79,6 +80,28 @@ const useMessagesViewPinia = defineStore('domain/messagesView', () => {
     renderedContentMap.value.set(messageId, rendered.renderedText)
     embeddingsMap.value.set(messageId, rendered.embeddings)
   }
+
+  /**
+   * 描画済みのメッセージ本文を再描画する (埋め込みの再取得はしない)
+   */
+  const rerenderAllContent = async () => {
+    await Promise.all(
+      [...renderedContentMap.value.keys()].map(async messageId => {
+        const message = messagesStore.messagesMap.value.get(messageId)
+        if (!message) return
+        const rendered = await render(message.content)
+        // 再描画中に破棄されていた場合は何もしない
+        if (!renderedContentMap.value.has(messageId)) return
+        renderedContentMap.value.set(messageId, rendered.renderedText)
+      })
+    )
+  }
+
+  // 品詞の色分けの切り替え時は表示中のメッセージを再描画する
+  const { posColoring } = useBrowserSettings()
+  watch(posColoring, () => {
+    void rerenderAllContent()
+  })
 
   const resetRenderedContent = () => {
     renderedContentMap.value.clear()

@@ -28,6 +28,7 @@ import {
   renderInline,
   renderInlineIfReady
 } from '/@/lib/markdown/markdown'
+import { useBrowserSettings } from '/@/store/app/browserSettings'
 
 const props = withDefaults(
   defineProps<{
@@ -46,9 +47,12 @@ const emit = defineEmits<{
   render: []
 }>()
 
+const { posColoring } = useBrowserSettings()
+
 const rendered = ref<MarkdownRenderResult>()
 watch(
-  () => [props.inline, props.content] as const,
+  // 品詞の色分けの切り替え時にも再描画する
+  () => [props.inline, props.content, posColoring.value] as const,
   async ([inline, content], _previous, onCleanup) => {
     let cancelled = false
     onCleanup(() => {
