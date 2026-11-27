@@ -8,6 +8,7 @@
     <ModalContainer />
     <ToastContainer />
     <StampPickerContainer />
+    <ServiceStatusView v-if="isUnavailable" />
   </div>
 </template>
 
@@ -115,11 +116,14 @@ ${Object.entries(style.value)
 <script lang="ts" setup>
 import StampPickerContainer from '/@/components/Main/StampPicker/StampPickerContainer.vue'
 import ModalContainer from '/@/components/Modal/ModalContainer.vue'
+import ServiceStatusView from '/@/components/ServiceStatus/ServiceStatusView.vue'
 import ToastContainer from '/@/components/Toast/ToastContainer.vue'
 import { useTelemetrySnapshots } from '/@/composables/useTelemetrySnapshots'
 import { useFeatureFlagSettings } from '/@/store/app/featureFlagSettings'
+import { useServiceStatusStore } from '/@/store/app/serviceStatus'
 
 const { featureFlags } = useFeatureFlagSettings()
+const { isUnavailable } = useServiceStatusStore()
 
 useTelemetrySnapshots()
 
