@@ -40,7 +40,7 @@
             {{ markOf(stateOf(diagnosis.host.result)) }}
           </span>
           <span>
-            このサイトの API
+            nerd-traQ サーバー
             <bdi dir="ltr" :class="$style.origin">
               {{ diagnosis.host.origin }}
             </bdi>
@@ -101,11 +101,11 @@ const summary = computed(() => {
     case 'offline':
       return 'インターネットに接続されていないようです。ネットワーク接続を確認してください。'
     case 'backend-down':
-      return 'traQ サーバーに接続できません。サーバーで障害が発生している可能性があります。'
+      return 'traQ サーバーに接続できません。サーバーで障害が発生しています。Discordを確認してください。'
     case 'host-down':
-      return 'traQ サーバーは応答していますが、このサイトの API に接続できません。このサイトのホスティングに問題がある可能性があります。'
+      return 'traQ サーバーは応答していますが、nerd-traQ に接続できません。traQ 本番環境をご利用ください。'
     case 'me-failed':
-      return 'サーバーは応答していますが、ユーザー情報の取得に失敗しました。時間をおいて再読み込みしてください。'
+      return 'サーバーは応答していますが、ユーザー情報の取得に失敗しました。原因に心当たりが無い場合はfeedbackしてください。'
     default:
       return ''
   }
